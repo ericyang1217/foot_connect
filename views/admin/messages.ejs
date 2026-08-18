@@ -1,0 +1,40 @@
+<%- include('../partials/admin-head') %>
+
+<div class="toolbar">
+  <a class="btn btn--ghost btn--sm <%= !status ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/messages">全部</a>
+  <a class="btn btn--ghost btn--sm <%= status === 'new' ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/messages?status=new">未讀 <%= counts.new || 0 %></a>
+  <a class="btn btn--ghost btn--sm <%= status === 'contacted' ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/messages?status=contacted">處理中 <%= counts.contacted || 0 %></a>
+  <a class="btn btn--ghost btn--sm <%= status === 'closed' ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/messages?status=closed">已回覆 <%= counts.closed || 0 %></a>
+</div>
+
+<% if (!rows.length) { %>
+  <section class="panel"><div class="empty"><b>沒有訊息</b>前台聯絡表單送出的訊息會出現在這裡。</div></section>
+<% } %>
+
+<% rows.forEach(function(r) { %>
+<section class="panel" style="margin-bottom:14px">
+  <div class="panel__head">
+    <h2><%= r.name %>　<span class="badge badge--<%= r.status %>"><%= r.topic %></span></h2>
+    <span class="hint spacer"><%= new Date(r.createdAt).toLocaleString('zh-TW') %></span>
+  </div>
+  <div class="panel__body">
+    <p style="margin:0 0 12px"><a href="mailto:<%= r.email %>"><%= r.email %></a></p>
+    <div style="padding:14px 16px;background:#fafbfa;border:1px solid var(--line-2);border-radius:var(--radius);white-space:pre-wrap"><%= r.message %></div>
+
+    <% if (currentUser.role !== 'viewer') { %>
+    <form method="post" action="<%= adminPath %>/inbox/messages/<%= r._id %>/status" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <select name="status" style="width:auto">
+        <option value="new" <%= r.status === 'new' ? 'selected' : '' %>>未讀</option>
+        <option value="contacted" <%= r.status === 'contacted' ? 'selected' : '' %>>處理中</option>
+        <option value="closed" <%= r.status === 'closed' ? 'selected' : '' %>>已回覆</option>
+      </select>
+      <input type="text" name="note" placeholder="內部備註（選填）" value="<%= r.note || '' %>" maxlength="500" style="flex:1 1 240px">
+      <button class="btn btn--ghost btn--sm" type="submit">更新</button>
+    </form>
+    <% } %>
+  </div>
+</section>
+<% }); %>
+
+<%- include('../partials/admin-foot') %>

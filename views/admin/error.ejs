@@ -1,0 +1,9 @@
+<%- include('../partials/admin-head') %>
+
+<div class="alert alert--error">
+  <strong><%= status %> — <%= title %></strong>
+  <%= message %>
+</div>
+<a class="btn btn--ghost btn--sm" href="<%= adminPath %>">回到儀表板</a>
+
+<%- include('../partials/admin-foot') %>

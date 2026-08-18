@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="same-origin">
+<meta name="csrf-token" content="<%= csrf() %>">
+<title><%= title %>｜甲醫聯後台</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="side__brand">
+      <%- include('mark', { size: 32, invert: true }) %>
+      <div><b>甲醫聯</b><span>NAILMED LINK</span></div>
+    </div>
+
+    <div class="side__group">總覽</div>
+    <a class="side__link <%= currentPath === adminPath || currentPath === adminPath + '/' ? 'is-active' : '' %>" href="<%= adminPath %>">儀表板</a>
+
+    <div class="side__group">內容管理</div>
+    <% resources.forEach(function(r) { %>
+      <a class="side__link <%= currentPath.indexOf(adminPath + '/r/' + r.key) === 0 ? 'is-active' : '' %>" href="<%= adminPath %>/r/<%= r.key %>"><%= r.label %></a>
+    <% }); %>
+
+    <div class="side__group">收件匣</div>
+    <a class="side__link <%= currentPath.indexOf(adminPath + '/inbox/partners') === 0 ? 'is-active' : '' %>" href="<%= adminPath %>/inbox/partners">合作申請</a>
+    <a class="side__link <%= currentPath.indexOf(adminPath + '/inbox/messages') === 0 ? 'is-active' : '' %>" href="<%= adminPath %>/inbox/messages">聯絡訊息</a>
+
+    <div class="side__group">系統</div>
+    <a class="side__link <%= currentPath.indexOf(adminPath + '/account') === 0 ? 'is-active' : '' %>" href="<%= adminPath %>/account">我的帳號</a>
+    <% if (currentUser && currentUser.role === 'admin') { %>
+      <a class="side__link <%= currentPath.indexOf(adminPath + '/users') === 0 ? 'is-active' : '' %>" href="<%= adminPath %>/users">使用者管理</a>
+      <a class="side__link <%= currentPath.indexOf(adminPath + '/audit') === 0 ? 'is-active' : '' %>" href="<%= adminPath %>/audit">稽核日誌</a>
+    <% } %>
+    <a class="side__link" href="/" target="_blank" rel="noopener">前台網站 ↗</a>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1><%= title %></h1>
+      <div class="topbar__right">
+        <span>
+          <%= currentUser.name %>
+          <span class="badge badge--<%= currentUser.role %>"><%= currentUser.role %></span>
+          <% if (!currentUser.twoFactor) { %><span class="badge badge--red">未啟用 2FA</span><% } %>
+        </span>
+        <form method="post" action="<%= adminPath %>/logout">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <button class="btn btn--ghost btn--xs" type="submit">登出</button>
+        </form>
+      </div>
+    </header>
+    <div class="content">

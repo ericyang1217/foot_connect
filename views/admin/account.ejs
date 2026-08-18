@@ -1,0 +1,97 @@
+<%- include('../partials/admin-head') %>
+
+<% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+<% if (done === '2fa-off') { %><div class="alert alert--ok">二階段驗證已關閉。</div><% } %>
+
+<% if (backupCodes) { %>
+<div class="alert alert--ok">
+  <strong>二階段驗證已啟用</strong>
+  請立刻把下面的備援碼抄下來或存到密碼管理器。<b>這些代碼只會出現這一次</b>，每組只能使用一次，可在手機遺失時登入。
+</div>
+<section class="panel" style="margin-bottom:20px">
+  <div class="panel__head"><h2>備援碼</h2></div>
+  <div class="panel__body">
+    <div class="codes">
+      <% backupCodes.forEach(function(c) { %><span><%= c %></span><% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel__head"><h2>帳號資訊</h2></div>
+    <div class="panel__body">
+      <table class="tbl">
+        <tbody>
+          <tr><th style="width:100px">姓名</th><td><%= currentUser.name %></td></tr>
+          <tr><th>Email</th><td class="mono"><%= currentUser.email %></td></tr>
+          <tr><th>角色</th><td><span class="badge badge--<%= currentUser.role %>"><%= currentUser.role %></span></td></tr>
+          <tr><th>二階段驗證</th><td><%= currentUser.twoFactor ? '已啟用' : '尚未啟用' %></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>變更密碼</h2></div>
+    <div class="panel__body">
+      <form class="form" method="post" action="<%= adminPath %>/account/password" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field"><label for="c">目前密碼</label><input id="c" type="password" name="current" required autocomplete="current-password"></div>
+        <div class="field">
+          <label for="p1">新密碼</label>
+          <input id="p1" type="password" name="password" minlength="12" required autocomplete="new-password">
+          <span class="hint">至少 12 碼，含大寫、小寫、數字、符號其中三類。</span>
+        </div>
+        <div class="field"><label for="p2">再次輸入新密碼</label><input id="p2" type="password" name="confirm" minlength="12" required autocomplete="new-password"></div>
+        <div><button class="btn btn--primary" type="submit">更新密碼</button></div>
+        <p class="hint" style="margin:0">變更密碼會登出所有裝置，包含目前這一台。</p>
+      </form>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel__head"><h2>二階段驗證（TOTP）</h2></div>
+  <div class="panel__body">
+    <% if (setup) { %>
+      <div class="alert alert--info">
+        <strong>步驟 1：把這組金鑰加入驗證器 App</strong>
+        在 Google Authenticator、Microsoft Authenticator、1Password 或 Authy 中選擇「手動輸入金鑰」，帳號填 <%= currentUser.email %>，金鑰填下方字串（類型選「時間型 / TOTP」）。
+      </div>
+      <p class="secret"><%= setup.secret %></p>
+      <details class="help">
+        <summary>或使用 otpauth 連結</summary>
+        <p class="mono" style="word-break:break-all;margin-top:8px"><%= setup.url %></p>
+      </details>
+
+      <form class="form" method="post" action="<%= adminPath %>/account/2fa/enable" style="margin-top:20px;max-width:320px" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="code">步驟 2：輸入 App 顯示的 6 位數字</label>
+          <input id="code" type="text" name="code" inputmode="numeric" maxlength="6" required autofocus
+                 style="font-family:var(--mono);font-size:1.15rem;letter-spacing:.3em;text-align:center">
+        </div>
+        <div><button class="btn btn--emerald" type="submit">確認並啟用</button></div>
+      </form>
+
+    <% } else if (currentUser.twoFactor) { %>
+      <div class="alert alert--ok"><strong>已啟用</strong>登入時除了密碼，還需要輸入驗證器 App 的動態驗證碼。</div>
+      <form class="form" method="post" action="<%= adminPath %>/account/2fa/disable" style="max-width:320px" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field"><label for="dp">輸入密碼以關閉二階段驗證</label><input id="dp" type="password" name="password" required autocomplete="current-password"></div>
+        <div><button class="btn btn--danger" type="submit">關閉二階段驗證</button></div>
+      </form>
+
+    <% } else { %>
+      <p style="margin-top:0">啟用之後，即使密碼外洩，攻擊者也無法只憑密碼登入後台。強烈建議所有 admin 與 editor 帳號都啟用。</p>
+      <form method="post" action="<%= adminPath %>/account/2fa/start">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn--emerald" type="submit">開始設定</button>
+      </form>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/admin-foot') %>

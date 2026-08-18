@@ -1,0 +1,49 @@
+<%- include('../partials/admin-head') %>
+
+<div class="toolbar">
+  <form method="get" action="<%= adminPath %>/audit">
+    <input type="search" name="q" value="<%= q %>" placeholder="搜尋操作或帳號" maxlength="60">
+    <button class="btn btn--ghost btn--sm" type="submit">搜尋</button>
+    <% if (q) { %><a class="btn btn--ghost btn--sm" href="<%= adminPath %>/audit">清除</a><% } %>
+  </form>
+  <span class="hint spacer">共 <%= total %> 筆，保留一年後自動刪除</span>
+</div>
+
+<section class="panel">
+  <div class="tbl-wrap">
+    <% if (!rows.length) { %>
+      <div class="empty"><b>沒有紀錄</b>後台的登入與異動行為都會記錄在這裡。</div>
+    <% } else { %>
+    <table class="tbl">
+      <thead>
+        <tr><th style="width:160px">時間</th><th style="width:150px">操作</th><th style="width:190px">帳號</th><th style="width:120px">IP</th><th>細節</th></tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function(l) { %>
+        <tr>
+          <td class="num tight"><%= new Date(l.at).toLocaleString('zh-TW') %></td>
+          <td><span class="log-action"><%= l.action %></span></td>
+          <td class="mono"><%= l.actorEmail %></td>
+          <td class="mono"><%= l.ip %></td>
+          <td class="log-detail"><%= l.detail && Object.keys(l.detail).length ? JSON.stringify(l.detail) : '—' %></td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</section>
+
+<% if (pages > 1) { %>
+<nav class="pager">
+  <% const from = Math.max(1, page - 4), to = Math.min(pages, page + 4); %>
+  <% if (page > 1) { %><a href="<%= adminPath %>/audit?page=<%= page - 1 %><%= q ? '&q=' + encodeURIComponent(q) : '' %>">上一頁</a><% } %>
+  <% for (let i = from; i <= to; i++) { %>
+    <% if (i === page) { %><span class="is-active"><%= i %></span>
+    <% } else { %><a href="<%= adminPath %>/audit?page=<%= i %><%= q ? '&q=' + encodeURIComponent(q) : '' %>"><%= i %></a><% } %>
+  <% } %>
+  <% if (page < pages) { %><a href="<%= adminPath %>/audit?page=<%= page + 1 %><%= q ? '&q=' + encodeURIComponent(q) : '' %>">下一頁</a><% } %>
+</nav>
+<% } %>
+
+<%- include('../partials/admin-foot') %>

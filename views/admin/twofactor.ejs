@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>二階段驗證｜甲醫聯</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="auth">
+  <div class="auth__card">
+    <div class="auth__brand">
+      <%- include('../partials/mark', { size: 36 }) %>
+      <div><b>甲醫聯</b><span>NAILMED LINK</span></div>
+    </div>
+
+    <h1>二階段驗證</h1>
+    <p class="sub">請輸入驗證器 App 顯示的 6 位數驗證碼。</p>
+    <% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+
+    <form class="form" method="post" action="<%= adminPath %>/login/2fa" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="field">
+        <label for="code">驗證碼</label>
+        <input id="code" type="text" name="code" inputmode="numeric" pattern="[0-9A-Za-z]{6,12}" maxlength="12"
+               required autofocus autocomplete="one-time-code" style="font-family:var(--mono);font-size:1.2rem;letter-spacing:.3em;text-align:center">
+        <span class="hint">也可以輸入備援碼（共 10 碼）。每個備援碼只能使用一次。</span>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">驗證並登入</button>
+    </form>
+
+    <div class="auth__foot">
+      驗證頁面 5 分鐘後失效。<a href="<%= adminPath %>/login">重新登入</a>
+    </div>
+  </div>
+</body>
+</html>

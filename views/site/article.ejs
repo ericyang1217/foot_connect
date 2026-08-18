@@ -1,0 +1,68 @@
+<%- include('../partials/head') %>
+
+<article>
+  <header class="article-head">
+    <div class="wrap-narrow">
+      <nav class="breadcrumb" aria-label="麵包屑">
+        <a href="/">首頁</a> ／ <a href="/encyclopedia">足部健康百科</a> ／
+        <a href="/encyclopedia?category=<%= encodeURIComponent(article.category) %>"><%= category ? category.name : article.category %></a>
+      </nav>
+      <h1><%= article.title %></h1>
+      <p class="lead"><%= article.summary %></p>
+      <div class="article-meta">
+        <span><%= article.author || '甲醫聯編輯部' %></span>
+        <span>·</span>
+        <span><%= new Date(article.publishedAt).toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+        <span>·</span>
+        <span><%= article.readMinutes || 4 %> 分鐘閱讀</span>
+        <% if (article.tags && article.tags.length) { %>
+          <span>·</span>
+          <ul class="tag-list">
+            <% article.tags.forEach(function(t) { %>
+              <li><a class="tag" href="/encyclopedia?q=<%= encodeURIComponent(t) %>"><%= t %></a></li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <div class="section">
+    <div class="wrap-narrow">
+      <% if (article.cover) { %>
+        <img src="<%= article.cover %>" alt="" style="border-radius:10px;margin-bottom:36px" loading="lazy">
+      <% } %>
+      <div class="prose"><%- article.body %></div>
+
+      <div class="notice notice--amber" style="margin-top:48px">
+        <div class="notice__title">閱讀這篇文章之後</div>
+        <p style="margin:0 0 14px">如果你不確定自己的狀況屬於哪一類，可以先做一次結構化的自我檢視；如果已經出現文中提到的警訊，請安排醫療專業評估。</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn--primary btn--sm" href="/check">開始自我檢視</a>
+          <a class="btn btn--ghost btn--sm" href="/network">看醫療專業類別對照</a>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:28px">本文為健康教育資訊，不構成診斷、治療建議或醫療行為，亦不能取代醫事人員之專業判斷。<a href="/legal/disclaimer">免責聲明</a></p>
+    </div>
+  </div>
+
+  <% if (related.length) { %>
+  <section class="section section--tight section--paper">
+    <div class="wrap">
+      <h2 style="font-size:1.35rem;margin-bottom:24px">同一分類的其他內容</h2>
+      <div class="grid grid--3">
+        <% related.forEach(function(a) { %>
+        <article class="card">
+          <h3 style="font-size:1.08rem"><a href="/encyclopedia/<%= encodeURIComponent(a.slug) %>"><%= a.title %></a></h3>
+          <p><%= a.summary %></p>
+          <div class="card__meta"><span><%= a.readMinutes || 4 %> 分鐘</span></div>
+        </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+</article>
+
+<%- include('../partials/foot') %>

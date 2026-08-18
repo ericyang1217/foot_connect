@@ -1,0 +1,110 @@
+<%- include('../partials/head') %>
+
+<section class="section section--tight section--paper">
+  <div class="wrap">
+    <span class="eyebrow">NAILMED LINK PARTNERS</span>
+    <h1 style="margin-bottom:.3em">從第一線照護，到正確專業資源。</h1>
+    <p class="lead">甲醫聯不依附單一品牌。我們與足部照護、美容產業、藥局、長照機構、銀髮產業與企業健康服務合作，把足部健康的第一站接上正確的下一步。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="grid grid--2" style="gap:56px;align-items:start">
+      <div>
+        <h2 style="font-size:1.5rem">合作內容</h2>
+        <ul class="steps" style="margin-top:20px">
+          <li><h4>專業教育導入</h4><p>LEVEL 1–5 課程與年度更新，建立第一線人員的風險辨識與轉介能力。</p></li>
+          <li><h4>轉介標準作業流程</h4><p>把「什麼時候該停止」寫成門市可以直接執行的流程與話術。</p></li>
+          <li><h4>衛教內容授權</h4><p>提供可用於門市、社群與客戶溝通的正確衛教素材。</p></li>
+          <li><h4>合作夥伴標示</h4><p>以「甲醫聯教育合作夥伴」呈現，並清楚標示合作範圍。</p></li>
+        </ul>
+
+        <div class="notice notice--amber" style="margin-top:28px">
+          <div class="notice__title">合作前請先了解</div>
+          <p style="margin:0">合作單位自行負責人員、服務、操作、環境、消毒、設備、門市管理、顧客契約、服務品質、事故處理與法規遵循。甲醫聯提供之教育、衛教、資訊與轉介原則，<strong>不代表對合作單位或其服務結果提供保證</strong>，我們也不進行「門市認證」。</p>
+        </div>
+      </div>
+
+      <div>
+        <% if (sent) { %>
+          <div class="notice notice--emerald">
+            <div class="notice__title">我們已經收到你的申請</div>
+            <p style="margin:0">感謝你的來信。合作團隊會在 3 至 5 個工作天內與你聯繫。若需補充資料，歡迎直接來信 <%= brand.email %>。</p>
+          </div>
+        <% } else { %>
+        <h2 style="font-size:1.5rem;margin-bottom:20px">合作洽談</h2>
+        <form class="form" method="post" action="/partners" data-guard novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="hp"><label>請勿填寫<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+          <div class="field-row">
+            <div class="field <%= errors.company ? 'field--error' : '' %>">
+              <label for="company">單位名稱<span class="req">*</span></label>
+              <input id="company" name="company" maxlength="80" required value="<%= form.company || '' %>">
+              <% if (errors.company) { %><span class="field__error"><%= errors.company %></span><% } %>
+            </div>
+            <div class="field <%= errors.contact ? 'field--error' : '' %>">
+              <label for="contact">聯絡人<span class="req">*</span></label>
+              <input id="contact" name="contact" maxlength="40" required value="<%= form.contact || '' %>">
+              <% if (errors.contact) { %><span class="field__error"><%= errors.contact %></span><% } %>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field <%= errors.email ? 'field--error' : '' %>">
+              <label for="email">Email<span class="req">*</span></label>
+              <input id="email" type="email" name="email" maxlength="120" required value="<%= form.email || '' %>">
+              <% if (errors.email) { %><span class="field__error"><%= errors.email %></span><% } %>
+            </div>
+            <div class="field <%= errors.phone ? 'field--error' : '' %>">
+              <label for="phone">聯絡電話</label>
+              <input id="phone" name="phone" maxlength="20" value="<%= form.phone || '' %>">
+              <% if (errors.phone) { %><span class="field__error"><%= errors.phone %></span><% } %>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field <%= errors.industry ? 'field--error' : '' %>">
+              <label for="industry">產業類別<span class="req">*</span></label>
+              <select id="industry" name="industry" required>
+                <option value="">請選擇</option>
+                <% ['足部照護','美容產業','藥局','長照機構','銀髮產業','企業健康服務','其他'].forEach(function(i) { %>
+                  <option value="<%= i %>" <%= form.industry === i ? 'selected' : '' %>><%= i %></option>
+                <% }); %>
+              </select>
+              <% if (errors.industry) { %><span class="field__error"><%= errors.industry %></span><% } %>
+            </div>
+            <div class="field">
+              <label for="scale">規模</label>
+              <input id="scale" name="scale" maxlength="40" placeholder="例：3 家門市 / 12 位技師" value="<%= form.scale || '' %>">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>有興趣的合作方向</label>
+            <div class="checkgrid">
+              <% ['專業教育導入','轉介流程建置','衛教內容授權','企業健康服務','其他'].forEach(function(o) { %>
+              <label class="checkitem" style="padding:11px 16px">
+                <input type="checkbox" name="interest" value="<%= o %>">
+                <span class="checkitem__text"><%= o %></span>
+              </label>
+              <% }); %>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">需求說明</label>
+            <textarea id="message" name="message" maxlength="2000" placeholder="簡單描述你的單位現況、遇到的問題，以及希望達成的目標。"><%= form.message || '' %></textarea>
+          </div>
+
+          <p class="muted" style="margin:0">送出即表示你同意我們依<a href="/legal/privacy">隱私權政策</a>處理你提供的聯絡資料，僅用於本次合作洽談。</p>
+          <button class="btn btn--primary btn--block" type="submit">送出合作申請</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

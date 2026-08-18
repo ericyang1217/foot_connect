@@ -1,0 +1,54 @@
+<%- include('../partials/head', { pageScript: 'check' }) %>
+
+<section class="section section--tight section--paper">
+  <div class="wrap-narrow">
+    <span class="eyebrow">NAILMED LINK 自我檢視</span>
+    <h1 style="margin-bottom:.3em">照護，還是應該尋求醫療評估？</h1>
+    <p class="lead">勾選所有符合你目前狀況的敘述。系統會依據常見的風險辨識原則，告訴你下一步比較適合做什麼。</p>
+    <div class="notice notice--red" style="margin-top:24px">
+      <p style="margin:0"><strong>這不是診斷工具。</strong>本檢視僅提供健康教育與就醫指引資訊，不進行診斷、不建議任何治療方式，也不能取代醫事人員的專業判斷。若你的狀況急迫或持續惡化，請直接就醫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap-narrow">
+    <form id="checkForm" novalidate>
+      <% groups.forEach(function(g) { %>
+        <fieldset style="border:0;padding:0;margin:0 0 36px">
+          <legend style="font-family:var(--serif);font-size:1.2rem;color:var(--ink);font-weight:600;margin-bottom:16px;padding:0"><%= g.name %></legend>
+          <div class="checkgrid">
+            <% g.items.forEach(function(it) { %>
+            <label class="checkitem">
+              <input type="checkbox" name="selected" value="<%= it.slug %>">
+              <span class="checkitem__text"><%= it.label %></span>
+            </label>
+            <% }); %>
+          </div>
+        </fieldset>
+      <% }); %>
+
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn--primary" type="submit">看看我的下一步</button>
+        <button class="btn btn--ghost" type="reset" id="resetBtn">重新選擇</button>
+        <span class="muted" id="countHint">已勾選 0 項</span>
+      </div>
+    </form>
+
+    <div id="result" style="margin-top:40px" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="section section--tight section--paper">
+  <div class="wrap-narrow">
+    <h2 style="font-size:1.3rem">我們怎麼看待這份結果</h2>
+    <ul class="steps" style="margin-top:20px">
+      <li><h4>紅色：建議儘速尋求醫療專業評估</h4><p>包含不癒合的傷口、感染徵象、糖尿病患者的任何足部異常，以及新生的指甲色素變化。這一類不適合以非醫療方式繼續處理。</p></li>
+      <li><h4>琥珀色：建議安排評估，先不要繼續處理</h4><p>外觀相似但成因不同的狀況。持續打磨、修整或遮蓋，會讓真正需要被看見的變化更難判讀。</p></li>
+      <li><h4>綠色：多屬日常照護範圍</h4><p>維持基本照護與觀察即可。若情況改變，再重新檢視一次。</p></li>
+    </ul>
+    <p class="muted" style="margin-top:24px">我們不會記錄任何可識別個人身分的資料。系統僅保留匿名的統計數字，用來了解哪些足部狀況最常被查詢，作為衛教內容規劃的參考。<a href="/legal/privacy">隱私權政策</a></p>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

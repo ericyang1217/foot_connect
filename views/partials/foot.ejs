@@ -1,0 +1,52 @@
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <a class="brand" href="/" style="margin-bottom:18px">
+          <%- include('mark', { size: 40, invert: true }) %>
+          <span>
+            <span class="brand__zh" style="color:#fffdf9"><%= brand.zh %></span><br>
+            <span class="brand__en" style="color:rgba(247,244,238,.55)"><%= brand.en %></span>
+          </span>
+        </a>
+        <p style="max-width:34ch;font-size:.88rem"><%= brand.positioning %>。<br><%= brand.tagline %></p>
+      </div>
+      <div>
+        <h4>消費者</h4>
+        <a href="/check">足部狀況自我檢視</a>
+        <a href="/encyclopedia">足部健康百科</a>
+        <a href="/link">就醫指引流程</a>
+        <a href="/network">醫療資源網</a>
+      </div>
+      <div>
+        <h4>專業與產業</h4>
+        <a href="/academy">甲醫聯 ACADEMY</a>
+        <a href="/partners">成為合作夥伴</a>
+        <a href="/about">品牌與界線</a>
+        <a href="/contact">聯絡我們</a>
+      </div>
+      <div>
+        <h4>資訊</h4>
+        <a href="/legal/disclaimer">免責聲明</a>
+        <a href="/legal/privacy">隱私權政策</a>
+        <a href="/legal/terms">使用條款</a>
+        <a href="<%= adminPath %>">工作人員登入</a>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <p><strong>重要聲明：</strong><%= brand.zh %>（<%= brand.en %>）為足部健康教育、風險辨識教育與專業資源連結平台，<strong>並非醫療機構</strong>，不提供診斷、治療、處方或任何醫療行為，亦不對外招徠醫療業務。本站所有內容僅為一般性健康教育資訊，不能取代醫事人員之專業評估。</p>
+      <p>實際之診斷、檢查、治療與處置，均由依法設立之醫療機構及依法執業之醫事人員負責。本平台提供之教育、衛教資訊與轉介原則，不代表對任何合作單位、人員或其服務結果提供保證。</p>
+      <p>© <%= year %> <%= brand.zh %> <%= brand.en %>. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script nonce="<%= nonce %>" src="/static/js/site.js" defer></script>
+<% if (typeof pageScript !== 'undefined' && pageScript) { %>
+<script nonce="<%= nonce %>" src="/static/js/<%= pageScript %>.js" defer></script>
+<% } %>
+</body>
+</html>

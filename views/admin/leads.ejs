@@ -1,0 +1,60 @@
+<%- include('../partials/admin-head') %>
+
+<div class="toolbar">
+  <a class="btn btn--ghost btn--sm <%= !status ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/partners">全部</a>
+  <a class="btn btn--ghost btn--sm <%= status === 'new' ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/partners?status=new">待處理 <%= counts.new || 0 %></a>
+  <a class="btn btn--ghost btn--sm <%= status === 'contacted' ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/partners?status=contacted">已聯繫 <%= counts.contacted || 0 %></a>
+  <a class="btn btn--ghost btn--sm <%= status === 'closed' ? 'btn--primary' : '' %>" href="<%= adminPath %>/inbox/partners?status=closed">已結案 <%= counts.closed || 0 %></a>
+  <% if (currentUser.role === 'admin') { %>
+    <a class="btn btn--ghost btn--sm spacer" href="<%= adminPath %>/inbox/partners/export.csv">匯出 CSV</a>
+  <% } %>
+</div>
+
+<% if (!rows.length) { %>
+  <section class="panel"><div class="empty"><b>沒有合作申請</b>前台表單送出的申請會出現在這裡。</div></section>
+<% } %>
+
+<% rows.forEach(function(r) { %>
+<section class="panel" style="margin-bottom:14px">
+  <div class="panel__head">
+    <h2><%= r.company %></h2>
+    <span class="badge badge--<%= r.status %>"><%= r.status === 'new' ? '待處理' : (r.status === 'contacted' ? '已聯繫' : '已結案') %></span>
+    <span class="hint spacer"><%= new Date(r.createdAt).toLocaleString('zh-TW') %></span>
+  </div>
+  <div class="panel__body">
+    <div class="grid-3" style="gap:12px 24px">
+      <div><span class="hint">聯絡人</span><br><strong><%= r.contact %></strong></div>
+      <div><span class="hint">Email</span><br><a href="mailto:<%= r.email %>"><%= r.email %></a></div>
+      <div><span class="hint">電話</span><br><%= r.phone || '—' %></div>
+      <div><span class="hint">產業類別</span><br><%= r.industry %></div>
+      <div><span class="hint">規模</span><br><%= r.scale || '—' %></div>
+      <div><span class="hint">有興趣方向</span><br><%= (r.interest || []).join('、') || '—' %></div>
+    </div>
+
+    <% if (r.message) { %>
+      <div style="margin-top:16px;padding:14px 16px;background:#fafbfa;border:1px solid var(--line-2);border-radius:var(--radius);white-space:pre-wrap"><%= r.message %></div>
+    <% } %>
+
+    <% if (r.note) { %>
+      <p class="hint" style="margin-top:12px">內部備註：<%= r.note %>　<% if (r.handledBy) { %>（<%= r.handledBy %>　<%= new Date(r.handledAt).toLocaleString('zh-TW') %>）<% } %></p>
+    <% } %>
+
+    <% if (currentUser.role !== 'viewer') { %>
+    <form method="post" action="<%= adminPath %>/inbox/partners/<%= r._id %>/status" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <select name="status" style="width:auto">
+        <option value="new" <%= r.status === 'new' ? 'selected' : '' %>>待處理</option>
+        <option value="contacted" <%= r.status === 'contacted' ? 'selected' : '' %>>已聯繫</option>
+        <option value="closed" <%= r.status === 'closed' ? 'selected' : '' %>>已結案</option>
+      </select>
+      <input type="text" name="note" placeholder="內部備註（選填）" value="<%= r.note || '' %>" maxlength="500" style="flex:1 1 240px">
+      <button class="btn btn--ghost btn--sm" type="submit">更新</button>
+    </form>
+    <% } %>
+
+    <p class="hint" style="margin:12px 0 0">來源 IP <span class="mono"><%= r.ip || '—' %></span></p>
+  </div>
+</section>
+<% }); %>
+
+<%- include('../partials/admin-foot') %>

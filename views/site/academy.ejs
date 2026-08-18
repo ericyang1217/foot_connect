@@ -1,0 +1,68 @@
+<%- include('../partials/head') %>
+
+<section class="section section--ink">
+  <div class="wrap">
+    <span class="eyebrow">NAILMED LINK ACADEMY</span>
+    <h1 style="max-width:18ch">會照護，也要知道<br>什麼時候不該繼續做。</h1>
+    <p class="lead">課程核心不是教人「診斷疾病」，而是——<strong style="color:#2fbf87">辨識風險 × 知道界線 × 適時轉介。</strong></p>
+    <div style="margin-top:28px;display:flex;gap:14px;flex-wrap:wrap">
+      <a class="btn btn--emerald" href="/partners">洽談企業合作</a>
+      <a class="btn btn--outline-light" href="/link">看轉介流程</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight section--paper">
+  <div class="wrap">
+    <h2 style="font-size:1.4rem;margin-bottom:20px">教育對象</h2>
+    <ul class="tag-list" style="gap:10px">
+      <% ['足部照護師','修甲技師','美容師','長照人員','居家服務人員','藥局相關人員','合作企業第一線人員'].forEach(function(t) { %>
+        <li class="tag" style="font-size:.88rem;padding:7px 18px"><%= t %></li>
+      <% }); %>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">課程系統</span>
+    <h2 style="margin-bottom:36px">LEVEL 1 → LEVEL 5，加上年度更新</h2>
+
+    <div class="grid" style="gap:20px">
+      <% courses.forEach(function(c) { %>
+      <article class="card" style="padding:32px">
+        <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:0 0 118px">
+            <span class="card__num" style="margin:0"><%= c.level >= 6 ? 'UPDATE' : 'LEVEL ' + c.level %></span>
+            <p class="muted" style="margin:14px 0 0;font-size:.82rem"><%= c.hours %> 小時</p>
+          </div>
+          <div style="flex:1 1 380px">
+            <h3 style="margin-bottom:.2em"><%= c.title %></h3>
+            <p style="color:var(--emerald-dark);font-weight:600;font-size:.92rem;margin-bottom:1em"><%= c.subtitle %></p>
+            <ul style="padding-left:1.2em;margin:0 0 1.1em;color:var(--text-soft);font-size:.93rem">
+              <% (c.outline || []).forEach(function(o) { %><li><%= o %></li><% }); %>
+            </ul>
+            <p style="margin:0;font-size:.9rem"><strong style="color:var(--ink)">學習成果：</strong><span style="color:var(--text-soft)"><%= c.outcome %></span></p>
+            <% if (c.audience && c.audience.length) { %>
+            <ul class="tag-list" style="margin-top:16px">
+              <% c.audience.forEach(function(a) { %><li class="tag"><%= a %></li><% }); %>
+            </ul>
+            <% } %>
+          </div>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="notice notice--amber">
+      <div class="notice__title">關於課程性質的說明</div>
+      <p style="margin:0">甲醫聯 ACADEMY 提供的是<strong>非醫療人員的風險辨識與轉介教育</strong>，不授予任何醫療資格，也不使學員取得執行醫療行為的能力或權限。完成課程之單位為「甲醫聯教育合作夥伴」，此一身分不代表甲醫聯對其服務品質、操作結果或場所安全提供保證。</p>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

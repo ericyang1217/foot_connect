@@ -1,0 +1,91 @@
+<%- include('../partials/admin-head') %>
+
+<% if (!currentUser.twoFactor) { %>
+<div class="alert alert--warn">
+  <strong>建議啟用二階段驗證</strong>
+  你的帳號目前只用密碼保護。<a href="<%= adminPath %>/account">前往我的帳號</a>啟用 TOTP 二階段驗證，能大幅降低帳號被盜用的風險。
+</div>
+<% } %>
+
+<div class="stats">
+  <div class="stat-card"><b><%= stats.articles %></b><span>已發布文章</span></div>
+  <div class="stat-card"><b><%= stats.drafts %></b><span>草稿</span></div>
+  <div class="stat-card"><b><%= stats.leads %></b><span>合作申請　<% if (stats.newLeads) { %><em><%= stats.newLeads %> 筆待處理</em><% } %></span></div>
+  <div class="stat-card"><b><%= stats.messages %></b><span>聯絡訊息　<% if (stats.newMessages) { %><em><%= stats.newMessages %> 筆待處理</em><% } %></span></div>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel__head"><h2>自我檢視使用概況（近 30 天）</h2></div>
+    <div class="panel__body">
+      <% const total = checkStats.reduce((s, c) => s + c.n, 0); %>
+      <% if (!total) { %>
+        <p class="hint" style="margin:0">目前還沒有使用紀錄。這裡只會顯示匿名的彙總數字。</p>
+      <% } else { %>
+        <table class="tbl">
+          <tbody>
+            <% checkStats.forEach(function(c) { %>
+            <tr>
+              <td style="width:120px"><span class="badge badge--<%= c.level %>"><%= c.level === 'red' ? '建議儘速評估' : (c.level === 'amber' ? '建議安排評估' : '日常照護') %></span></td>
+              <td class="num"><%= c.n %> 次</td>
+              <td style="width:50%">
+                <div style="background:#eef1ef;border-radius:100px;height:8px;overflow:hidden">
+                  <div style="height:8px;width:<%= Math.round(c.n / total * 100) %>%;background:var(--emerald)"></div>
+                </div>
+              </td>
+              <td class="num" style="width:60px"><%= Math.round(c.n / total * 100) %>%</td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <p class="hint" style="margin:12px 0 0">共 <%= total %> 次檢視。這份資料完全匿名，不含任何可識別個人的內容。</p>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>熱門文章</h2><a class="btn btn--ghost btn--xs spacer" href="<%= adminPath %>/r/articles">管理文章</a></div>
+    <div class="panel__body" style="padding:0">
+      <% if (!topArticles.length) { %>
+        <div class="empty"><b>還沒有文章</b>新增第一篇衛教內容吧。</div>
+      <% } else { %>
+      <table class="tbl">
+        <tbody>
+          <% topArticles.forEach(function(a) { %>
+          <tr>
+            <td class="cell-primary"><a href="/encyclopedia/<%= encodeURIComponent(a.slug) %>" target="_blank" rel="noopener"><%= a.title %></a></td>
+            <td class="num tight" style="width:90px"><%= a.views || 0 %> 次</td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel__head">
+    <h2>最近的系統活動</h2>
+    <% if (currentUser.role === 'admin') { %><a class="btn btn--ghost btn--xs spacer" href="<%= adminPath %>/audit">完整稽核日誌</a><% } %>
+  </div>
+  <div class="panel__body" style="padding:0">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th style="width:170px">時間</th><th style="width:170px">操作</th><th>帳號</th><th style="width:130px">IP</th></tr></thead>
+        <tbody>
+          <% recentAudit.forEach(function(l) { %>
+          <tr>
+            <td class="num tight"><%= new Date(l.at).toLocaleString('zh-TW') %></td>
+            <td><span class="log-action"><%= l.action %></span></td>
+            <td><%= l.actorEmail %></td>
+            <td class="mono"><%= l.ip %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/admin-foot') %>

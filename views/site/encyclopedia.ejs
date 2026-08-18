@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+
+<section class="section section--tight section--paper">
+  <div class="wrap">
+    <span class="eyebrow">NAILMED LINK HEALTH</span>
+    <h1 style="margin-bottom:.3em">足部健康百科</h1>
+    <p class="lead">從指甲、皮膚、傷口到糖尿病足。每一篇都回答同一個問題：這件事可以照護，還是應該尋求醫療評估？</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="filters">
+      <a class="chip <%= !category ? 'is-active' : '' %>" href="/encyclopedia">全部</a>
+      <% categories.forEach(function(c) { %>
+        <a class="chip <%= category === c.slug ? 'is-active' : '' %>" href="/encyclopedia?category=<%= encodeURIComponent(c.slug) %>"><%= c.name %></a>
+      <% }); %>
+      <form class="searchbox" method="get" action="/encyclopedia" role="search">
+        <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+        <input type="search" name="q" value="<%= q %>" placeholder="搜尋症狀或關鍵字" aria-label="搜尋文章" maxlength="60">
+        <button class="btn btn--ghost btn--sm" type="submit">搜尋</button>
+      </form>
+    </div>
+
+    <% if (q || category) { %>
+      <p class="muted" style="margin-bottom:24px">
+        找到 <strong><%= total %></strong> 篇
+        <% if (category) { %>／分類：<%= (categories.find(c => c.slug === category) || {}).name %><% } %>
+        <% if (q) { %>／關鍵字：「<%= q %>」<% } %>
+      </p>
+    <% } %>
+
+    <% if (!items.length) { %>
+      <div class="notice">目前沒有符合條件的文章。試試其他關鍵字，或<a href="/encyclopedia">瀏覽全部內容</a>。</div>
+    <% } else { %>
+      <div class="grid grid--3">
+        <% items.forEach(function(a) { %>
+        <article class="card">
+          <span class="card__num"><%= (categories.find(c => c.slug === a.category) || {}).name || a.category %></span>
+          <h3><a href="/encyclopedia/<%= encodeURIComponent(a.slug) %>"><%= a.title %></a></h3>
+          <p><%= a.summary %></p>
+          <div class="card__meta">
+            <span><%= a.readMinutes || 4 %> 分鐘</span><span>·</span>
+            <span><%= new Date(a.publishedAt).toLocaleDateString('zh-TW') %></span>
+          </div>
+        </article>
+        <% }); %>
+      </div>
+
+      <% if (pages > 1) { %>
+      <nav class="pager" aria-label="分頁">
+        <% const qs = (p) => { const u = new URLSearchParams(); if (category) u.set('category', category); if (q) u.set('q', q); u.set('page', p); return '/encyclopedia?' + u.toString(); }; %>
+        <% if (page > 1) { %><a href="<%= qs(page - 1) %>">上一頁</a><% } %>
+        <% for (let i = 1; i <= pages; i++) { %>
+          <% if (i === page) { %><span class="is-active"><%= i %></span><% } else { %><a href="<%= qs(i) %>"><%= i %></a><% } %>
+        <% } %>
+        <% if (page < pages) { %><a href="<%= qs(page + 1) %>">下一頁</a><% } %>
+      </nav>
+      <% } %>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section--tight section--paper">
+  <div class="wrap">
+    <div class="notice notice--emerald">
+      <div class="notice__title">這些內容不是診斷</div>
+      <p style="margin:0">本百科提供的是一般性健康教育資訊，協助你辨識風險與判斷是否需要醫療評估。任何實際的診斷、檢查與治療，都必須由依法執業的醫事人員進行。如果你正在猶豫，<a href="/check">先做一次自我檢視</a>。</p>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

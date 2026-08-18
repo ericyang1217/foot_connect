@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<title><%= needsSetup ? '初始設定' : '後台登入' %>｜甲醫聯</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="auth">
+  <div class="auth__card">
+    <div class="auth__brand">
+      <%- include('../partials/mark', { size: 36 }) %>
+      <div><b>甲醫聯</b><span>NAILMED LINK</span></div>
+    </div>
+
+    <% if (needsSetup) { %>
+      <h1>建立第一位管理者</h1>
+      <p class="sub">系統中還沒有任何帳號。請建立管理者帳號以啟用後台。</p>
+      <% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+      <form class="form" method="post" action="<%= adminPath %>/setup" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="name">姓名</label>
+          <input id="name" type="text" name="name" maxlength="40" required autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" maxlength="120" required value="<%= email %>" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">密碼</label>
+          <input id="password" type="password" name="password" minlength="12" required autocomplete="new-password">
+          <span class="hint">至少 12 個字元，需包含大寫、小寫、數字、符號其中至少三類。</span>
+        </div>
+        <button class="btn btn--emerald btn--block" type="submit">建立並登入</button>
+      </form>
+    <% } else { %>
+      <h1>後台登入</h1>
+      <p class="sub">請使用你的工作帳號登入。</p>
+      <% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+      <% if (notice) { %><div class="alert alert--info"><%= notice %></div><% } %>
+      <form class="form" method="post" action="<%= adminPath %>/login" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" maxlength="120" required value="<%= email %>" autocomplete="username" autofocus>
+        </div>
+        <div class="field">
+          <label for="password">密碼</label>
+          <input id="password" type="password" name="password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">登入</button>
+      </form>
+    <% } %>
+
+    <div class="auth__foot">
+      連續登入失敗將暫時鎖定帳號。所有登入行為都會留下稽核紀錄。<br>
+      <a href="/">← 回到前台網站</a>
+    </div>
+  </div>
+</body>
+</html>

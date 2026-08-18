@@ -1,0 +1,66 @@
+<%- include('../partials/head') %>
+
+<section class="section section--tight section--paper">
+  <div class="wrap">
+    <span class="eyebrow">NAILMED LINK MED NETWORK</span>
+    <h1 style="margin-bottom:.3em">讓需要醫療評估的足部問題，<br>更適當地進入醫療體系。</h1>
+    <p class="lead">下表整理足部相關問題常見的醫療專業類別與適用情境，作為就醫方向的一般性參考。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr><th style="width:150px">專業類別</th><th>範圍</th><th style="width:280px">常見適用情境</th></tr>
+        </thead>
+        <tbody>
+          <% specialties.forEach(function(s) { %>
+          <tr>
+            <td><strong><%= s.name %></strong></td>
+            <td><%= s.scope %></td>
+            <td style="color:var(--text-soft)"><%= s.note %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice notice--red" style="margin-top:32px">
+      <div class="notice__title">請留意</div>
+      <p style="margin:0 0 10px">本表為一般性就醫方向的衛教參考，<strong>不構成診斷，也不代表你的狀況一定屬於該類別</strong>。實際應該就診的科別，需由醫療專業依個別情況判斷；若不確定，家庭醫學科通常是合理的起點。</p>
+      <p style="margin:0">甲醫聯不提供轉診安排、不指定特定醫療機構、不代為預約，也不因轉介收取任何來自醫療端的費用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="grid grid--2" style="gap:48px">
+      <div>
+        <span class="eyebrow">合作原則</span>
+        <h2 style="font-size:1.5rem">我們如何與醫療專業合作</h2>
+        <ul class="steps" style="margin-top:20px">
+          <li><h4>衛教內容的專業把關</h4><p>由合適的醫療專業人員協助檢視衛教內容的正確性與表述方式。</p></li>
+          <li><h4>教育課程的專業支援</h4><p>協助建立第一線人員的風險辨識框架，而非教授醫療處置。</p></li>
+          <li><h4>轉介原則的共同建立</h4><p>把「什麼情況應該停止非醫療處理」寫成可執行的標準。</p></li>
+        </ul>
+      </div>
+      <div>
+        <span class="eyebrow">我們不做的事</span>
+        <h2 style="font-size:1.5rem">避免任何形式的醫療招徠</h2>
+        <ul class="nots">
+          <li>不為特定醫療機構或醫事人員刊登招徠性內容</li>
+          <li>不宣稱任何診斷、治療效果或成功率</li>
+          <li>不比較醫療機構、不做排名或推薦名單</li>
+          <li>不因轉介向醫療端收取費用或分潤</li>
+          <li>不在非醫療場所執行或指導醫療行為</li>
+        </ul>
+        <p class="muted" style="margin-top:20px">甲醫聯並非醫療機構，依法不得為醫療廣告。本平台之內容以健康教育與就醫指引為目的，不涉及招徠醫療業務。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

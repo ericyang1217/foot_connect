@@ -1,0 +1,15 @@
+<%- include('../partials/head', { page: typeof page !== 'undefined' ? page : 'error', description: '發生錯誤' }) %>
+
+<section class="section">
+  <div class="wrap-narrow center">
+    <span class="eyebrow">Error <%= status %></span>
+    <h1><%= title %></h1>
+    <p class="lead" style="margin-inline:auto"><%= message %></p>
+    <div style="margin-top:32px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn--primary" href="/">回到首頁</a>
+      <a class="btn btn--ghost" href="/encyclopedia">足部健康百科</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

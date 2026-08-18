@@ -1,0 +1,78 @@
+<%- include('../partials/head') %>
+
+<section class="section section--tight section--paper">
+  <div class="wrap">
+    <span class="eyebrow">Contact</span>
+    <h1 style="margin-bottom:.3em">聯絡甲醫聯</h1>
+    <p class="lead">合作洽談、教育訓練、媒體採訪與內容回饋，都歡迎與我們聯繫。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="grid grid--2" style="gap:56px;align-items:start">
+      <div>
+        <div class="notice notice--red">
+          <div class="notice__title">我們無法提供個人醫療諮詢</div>
+          <p style="margin:0">甲醫聯並非醫療機構，無法針對個人的足部狀況提供診斷、判斷病因或建議治療方式。若你正在為某個足部問題困擾，建議先做<a href="/check">自我檢視</a>，或直接尋求醫療專業評估。</p>
+        </div>
+
+        <div style="margin-top:32px">
+          <h3 style="font-size:1.15rem">聯絡資訊</h3>
+          <p class="muted" style="margin-bottom:6px">Email</p>
+          <p style="margin-bottom:20px"><a href="mailto:<%= brand.email %>"><%= brand.email %></a></p>
+          <p class="muted" style="margin-bottom:6px">回覆時間</p>
+          <p>一般於 3 至 5 個工作天內回覆。合作洽談建議直接使用<a href="/partners">合作申請表單</a>，可加快流程。</p>
+        </div>
+      </div>
+
+      <div>
+        <% if (sent) { %>
+          <div class="notice notice--emerald">
+            <div class="notice__title">訊息已送出</div>
+            <p style="margin:0">謝謝你的來信，我們會盡快回覆。</p>
+          </div>
+        <% } else { %>
+        <form class="form" method="post" action="/contact" data-guard novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="hp"><label>請勿填寫<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+          <div class="field <%= errors.name ? 'field--error' : '' %>">
+            <label for="name">姓名<span class="req">*</span></label>
+            <input id="name" name="name" maxlength="40" required value="<%= form.name || '' %>">
+            <% if (errors.name) { %><span class="field__error"><%= errors.name %></span><% } %>
+          </div>
+
+          <div class="field <%= errors.email ? 'field--error' : '' %>">
+            <label for="email">Email<span class="req">*</span></label>
+            <input id="email" type="email" name="email" maxlength="120" required value="<%= form.email || '' %>">
+            <% if (errors.email) { %><span class="field__error"><%= errors.email %></span><% } %>
+          </div>
+
+          <div class="field <%= errors.topic ? 'field--error' : '' %>">
+            <label for="topic">主題<span class="req">*</span></label>
+            <select id="topic" name="topic" required>
+              <option value="">請選擇</option>
+              <% ['合作洽談','教育訓練','媒體採訪','內容回饋','其他'].forEach(function(t) { %>
+                <option value="<%= t %>" <%= form.topic === t ? 'selected' : '' %>><%= t %></option>
+              <% }); %>
+            </select>
+            <% if (errors.topic) { %><span class="field__error"><%= errors.topic %></span><% } %>
+          </div>
+
+          <div class="field <%= errors.message ? 'field--error' : '' %>">
+            <label for="message">內容<span class="req">*</span></label>
+            <textarea id="message" name="message" maxlength="3000" required placeholder="請簡述你的需求。提醒：請勿在此描述個人病況或上傳個人健康資料。"><%= form.message || '' %></textarea>
+            <span class="field__hint">為保護你的個人資料，請勿填寫身分證字號、病歷內容或其他敏感資訊。</span>
+            <% if (errors.message) { %><span class="field__error"><%= errors.message %></span><% } %>
+          </div>
+
+          <button class="btn btn--primary btn--block" type="submit">送出訊息</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

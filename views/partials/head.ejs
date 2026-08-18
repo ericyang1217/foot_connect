@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= typeof title !== 'undefined' && title ? (page === 'home' ? title : title + '｜' + brand.zh + ' ' + brand.en) : brand.zh %></title>
+<meta name="description" content="<%= typeof description !== 'undefined' ? description : brand.tagline %>">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0b2e28">
+<% if (page === "check") { %><meta name="csrf-token" content="<%= csrf() %>"><% } %>
+<link rel="canonical" href="<%= 'http://' + (typeof host !== 'undefined' ? host : '') %><%= currentPath %>">
+
+<meta property="og:type" content="<%= page === 'encyclopedia' && typeof article !== 'undefined' ? 'article' : 'website' %>">
+<meta property="og:site_name" content="<%= brand.zh %> <%= brand.en %>">
+<meta property="og:title" content="<%= typeof title !== 'undefined' ? title : brand.zh %>">
+<meta property="og:description" content="<%= typeof description !== 'undefined' ? description : brand.tagline %>">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/site.css">
+
+<script type="application/ld+json" nonce="<%= nonce %>">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "<%= brand.zh %>",
+  "alternateName": "<%= brand.en %>",
+  "description": "<%= brand.positioning %>：足部健康教育、風險辨識教育、就醫指引與專業資源連結。",
+  "slogan": "<%= brand.tagline %>",
+  "areaServed": "TW"
+}
+</script>
+<% if (page === 'encyclopedia' && typeof article !== 'undefined' && article) { %>
+<script type="application/ld+json" nonce="<%= nonce %>">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": <%- JSON.stringify(article.title) %>,
+  "description": <%- JSON.stringify(article.summary) %>,
+  "datePublished": "<%= article.publishedAt ? new Date(article.publishedAt).toISOString() : '' %>",
+  "author": { "@type": "Organization", "name": <%- JSON.stringify(article.author || brand.zh) %> },
+  "publisher": { "@type": "Organization", "name": "<%= brand.zh %>" },
+  "inLanguage": "zh-Hant-TW"
+}
+</script>
+<% } %>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <span>足部健康教育 × 風險辨識 × 就醫指引 × 專業資源連結</span>
+    <span>本站不提供診斷與治療，<a href="/legal/disclaimer">請詳閱免責聲明</a></span>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <%- include('mark', { size: 38 }) %>
+      <span>
+        <span class="brand__zh"><%= brand.zh %></span><br>
+        <span class="brand__en"><%= brand.en %></span>
+      </span>
+    </a>
+    <button class="nav__toggle" type="button" id="navToggle" aria-label="開啟選單" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav__links" id="navLinks">
+      <li><a href="/check" <%= page === 'check' ? 'aria-current="page"' : '' %>>自我檢視</a></li>
+      <li><a href="/encyclopedia" <%= page === 'encyclopedia' ? 'aria-current="page"' : '' %>>足部健康百科</a></li>
+      <li><a href="/academy" <%= page === 'academy' ? 'aria-current="page"' : '' %>>專業教育</a></li>
+      <li><a href="/link" <%= page === 'link' ? 'aria-current="page"' : '' %>>就醫指引</a></li>
+      <li><a href="/network" <%= page === 'network' ? 'aria-current="page"' : '' %>>醫療資源網</a></li>
+      <li><a href="/about" <%= page === 'about' ? 'aria-current="page"' : '' %>>關於甲醫聯</a></li>
+      <li><a class="btn btn--primary btn--sm" href="/partners">成為合作夥伴</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">

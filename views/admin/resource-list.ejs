@@ -1,0 +1,81 @@
+<%- include('../partials/admin-head') %>
+
+<div class="toolbar">
+  <% if (currentUser.role !== 'viewer') { %>
+    <a class="btn btn--emerald btn--sm" href="<%= adminPath %>/r/<%= resource %>/new">＋ 新增<%= def.single %></a>
+  <% } %>
+  <% if (def.search && def.search.length) { %>
+  <form method="get" action="<%= adminPath %>/r/<%= resource %>">
+    <input type="search" name="q" value="<%= q %>" placeholder="搜尋<%= def.label %>" maxlength="60">
+    <button class="btn btn--ghost btn--sm" type="submit">搜尋</button>
+    <% if (q) { %><a class="btn btn--ghost btn--sm" href="<%= adminPath %>/r/<%= resource %>">清除</a><% } %>
+  </form>
+  <% } %>
+  <span class="hint spacer">共 <%= total %> 筆</span>
+</div>
+
+<section class="panel">
+  <div class="tbl-wrap">
+    <% if (!rows.length) { %>
+      <div class="empty"><b>沒有資料</b><%= q ? '換個關鍵字試試。' : '點右上角新增第一筆。' %></div>
+    <% } else { %>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <% def.columns.forEach(function(c) { %><th><%= c.label %></th><% }); %>
+          <th style="width:150px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function(row) { %>
+        <tr>
+          <% def.columns.forEach(function(c) { %>
+            <td class="<%= c.type === 'number' ? 'num tight' : '' %> <%= c.primary ? 'cell-primary' : '' %>">
+              <% const v = row[c.f]; %>
+              <% if (c.badge) { %>
+                <span class="badge badge--<%= v %>"><%= v %></span>
+              <% } else if (c.type === 'date') { %>
+                <%= v ? new Date(v).toLocaleDateString('zh-TW') : '—' %>
+              <% } else if (c.lookup) { %>
+                <%= lookups[c.f] && lookups[c.f][v] ? lookups[c.f][v] : (v || '—') %>
+              <% } else if (Array.isArray(v)) { %>
+                <%= v.join('、') %>
+              <% } else { %>
+                <%= v === undefined || v === null || v === '' ? '—' : String(v).slice(0, 90) %>
+              <% } %>
+            </td>
+          <% }); %>
+          <td class="tight">
+            <div class="btn-row">
+              <% if (currentUser.role !== 'viewer') { %>
+                <a class="btn btn--ghost btn--xs" href="<%= adminPath %>/r/<%= resource %>/<%= row._id %>">編輯</a>
+              <% } %>
+              <% if (resource === 'articles' && row.status === 'published') { %>
+                <a class="btn btn--ghost btn--xs" href="/encyclopedia/<%= encodeURIComponent(row.slug) %>" target="_blank" rel="noopener">預覽</a>
+              <% } %>
+              <% if (currentUser.role === 'admin') { %>
+                <form method="post" action="<%= adminPath %>/r/<%= resource %>/<%= row._id %>/delete" data-confirm="確定要刪除這筆資料嗎？此操作無法復原。">
+                  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                  <button class="btn btn--danger btn--xs" type="submit">刪除</button>
+                </form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</section>
+
+<% if (pages > 1) { %>
+<nav class="pager">
+  <% for (let i = 1; i <= pages; i++) { %>
+    <% if (i === page) { %><span class="is-active"><%= i %></span>
+    <% } else { %><a href="<%= adminPath %>/r/<%= resource %>?page=<%= i %><%= q ? '&q=' + encodeURIComponent(q) : '' %>"><%= i %></a><% } %>
+  <% } %>
+</nav>
+<% } %>
+
+<%- include('../partials/admin-foot') %>

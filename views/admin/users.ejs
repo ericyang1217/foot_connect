@@ -1,0 +1,104 @@
+<%- include('../partials/admin-head') %>
+
+<% if (error) { %><div class="alert alert--error"><%= error %></div><% } %>
+
+<div class="alert alert--info">
+  <strong>權限分級</strong>
+  <b>viewer</b>：只能檢視內容與收件匣。<b>editor</b>：可新增與編輯內容、處理收件匣。<b>admin</b>：全部權限，含刪除、使用者管理與稽核日誌。
+</div>
+
+<section class="panel">
+  <div class="panel__head"><h2>帳號清單</h2></div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>姓名</th><th>Email</th><th style="width:90px">角色</th><th style="width:90px">狀態</th><th style="width:70px">2FA</th><th style="width:160px">最後登入</th><th style="width:260px"></th></tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function(u) { %>
+        <tr>
+          <td class="cell-primary"><%= u.name %><% if (currentUser.id === String(u._id)) { %> <span class="hint">（你自己）</span><% } %></td>
+          <td class="mono"><%= u.email %></td>
+          <td>
+            <% if (currentUser.id === String(u._id)) { %>
+              <span class="badge badge--<%= u.role %>"><%= u.role %></span>
+            <% } else { %>
+            <form method="post" action="<%= adminPath %>/users/<%= u._id %>/role">
+              <input type="hidden" name="_csrf" value="<%= csrf() %>">
+              <select name="role" data-autosubmit style="width:auto;font-size:.8rem;padding:3px 6px">
+                <% ['viewer','editor','admin'].forEach(function(r) { %>
+                  <option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>><%= r %></option>
+                <% }); %>
+              </select>
+            </form>
+            <% } %>
+          </td>
+          <td><span class="badge badge--<%= u.status %>"><%= u.status === 'active' ? '啟用' : '停用' %></span></td>
+          <td><%= u.totpEnabled ? '✓' : '—' %></td>
+          <td class="num tight"><%= u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('zh-TW') : '從未登入' %></td>
+          <td class="tight">
+            <div class="btn-row">
+              <form method="post" action="<%= adminPath %>/users/<%= u._id %>/revoke" data-confirm="要強制登出這個帳號的所有裝置嗎？">
+                <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                <button class="btn btn--ghost btn--xs" type="submit">強制登出</button>
+              </form>
+              <% if (u.totpEnabled) { %>
+              <form method="post" action="<%= adminPath %>/users/<%= u._id %>/reset2fa" data-confirm="要移除這個帳號的二階段驗證嗎？該帳號下次登入將只需密碼。">
+                <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                <button class="btn btn--ghost btn--xs" type="submit">重設 2FA</button>
+              </form>
+              <% } %>
+              <% if (currentUser.id !== String(u._id)) { %>
+                <% if (u.status === 'active') { %>
+                <form method="post" action="<%= adminPath %>/users/<%= u._id %>/disable" data-confirm="停用後該帳號將立即被登出，確定嗎？">
+                  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                  <button class="btn btn--danger btn--xs" type="submit">停用</button>
+                </form>
+                <% } else { %>
+                <form method="post" action="<%= adminPath %>/users/<%= u._id %>/enable">
+                  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                  <button class="btn btn--ghost btn--xs" type="submit">啟用</button>
+                </form>
+                <% } %>
+                <form method="post" action="<%= adminPath %>/users/<%= u._id %>/delete" data-confirm="刪除帳號無法復原，確定嗎？">
+                  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                  <button class="btn btn--danger btn--xs" type="submit">刪除</button>
+                </form>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" style="margin-top:20px">
+  <div class="panel__head"><h2>新增使用者</h2></div>
+  <div class="panel__body">
+    <form class="form" method="post" action="<%= adminPath %>/users" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="grid-2">
+        <div class="field"><label for="n">姓名 <span class="req">*</span></label><input id="n" type="text" name="name" maxlength="40" required></div>
+        <div class="field"><label for="e">Email <span class="req">*</span></label><input id="e" type="email" name="email" maxlength="120" required autocomplete="off"></div>
+        <div class="field">
+          <label for="r">角色 <span class="req">*</span></label>
+          <select id="r" name="role" required>
+            <option value="viewer">viewer — 唯讀</option>
+            <option value="editor" selected>editor — 內容編輯</option>
+            <option value="admin">admin — 系統管理</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="p">初始密碼 <span class="req">*</span></label>
+          <input id="p" type="password" name="password" minlength="12" required autocomplete="new-password">
+          <span class="hint">至少 12 碼，含大寫、小寫、數字、符號其中三類。請以安全管道交付，並要求對方登入後立即更換。</span>
+        </div>
+      </div>
+      <div><button class="btn btn--emerald" type="submit">建立帳號</button></div>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/admin-foot') %>

@@ -1,0 +1,89 @@
+<%- include('../partials/admin-head') %>
+
+<div class="toolbar">
+  <a class="btn btn--ghost btn--sm" href="<%= adminPath %>/r/<%= resource %>">← 回到<%= def.label %>列表</a>
+  <% if (!isNew && resource === 'articles' && row.slug) { %>
+    <a class="btn btn--ghost btn--sm" href="/encyclopedia/<%= encodeURIComponent(row.slug) %>" target="_blank" rel="noopener">在前台預覽 ↗</a>
+  <% } %>
+</div>
+
+<% if (Object.keys(errors).length) { %>
+  <div class="alert alert--error"><strong>有欄位需要修正</strong>請檢查下方標示紅色的欄位。</div>
+<% } %>
+
+<form class="form" method="post" action="<%= adminPath %>/r/<%= resource %><%= isNew ? '' : '/' + row._id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+
+  <section class="panel">
+    <div class="panel__head"><h2><%= isNew ? '新增' : '編輯' %><%= def.single %></h2></div>
+    <div class="panel__body">
+      <div class="form">
+        <% const shortFields = def.fields.filter(f => f.type !== 'html' && f.type !== 'textarea' && f.type !== 'lines'); %>
+        <% const longFields = def.fields.filter(f => f.type === 'html' || f.type === 'textarea' || f.type === 'lines'); %>
+
+        <div class="grid-2">
+        <% shortFields.forEach(function(f) { %>
+          <div class="field <%= errors[f.f] ? 'field--error' : '' %>">
+            <label for="f_<%= f.f %>"><%= f.label %><% if (f.required) { %><span class="req"> *</span><% } %></label>
+            <% const val = row[f.f] !== undefined && row[f.f] !== null ? row[f.f] : (f.default !== undefined ? f.default : ''); %>
+            <% if (f.type === 'select') { %>
+              <select id="f_<%= f.f %>" name="<%= f.f %>" <%= f.required ? 'required' : '' %>>
+                <option value="">請選擇</option>
+                <% (options[f.f] || []).forEach(function(o) { %>
+                  <option value="<%= o.value %>" <%= String(val) === String(o.value) ? 'selected' : '' %>><%= o.label %></option>
+                <% }); %>
+              </select>
+            <% } else if (f.type === 'number') { %>
+              <input id="f_<%= f.f %>" type="number" name="<%= f.f %>" value="<%= val %>" min="<%= f.min || 0 %>" max="<%= f.max || 999999 %>">
+            <% } else if (f.type === 'date') { %>
+              <input id="f_<%= f.f %>" type="datetime-local" name="<%= f.f %>"
+                     value="<%= val ? new Date(new Date(val).getTime() - new Date(val).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '' %>">
+            <% } else if (f.type === 'tags') { %>
+              <input id="f_<%= f.f %>" type="text" name="<%= f.f %>" value="<%= Array.isArray(val) ? val.join('、') : val %>" placeholder="以頓號或逗號分隔">
+            <% } else { %>
+              <input id="f_<%= f.f %>" type="text" name="<%= f.f %>" value="<%= val %>" maxlength="<%= f.max || 200 %>" <%= f.required ? 'required' : '' %>>
+            <% } %>
+            <% if (f.hint) { %><span class="hint"><%= f.hint %></span><% } %>
+            <% if (errors[f.f]) { %><span class="err"><%= errors[f.f] %></span><% } %>
+          </div>
+        <% }); %>
+        </div>
+
+        <% longFields.forEach(function(f) { %>
+          <div class="field <%= errors[f.f] ? 'field--error' : '' %>">
+            <label for="f_<%= f.f %>"><%= f.label %><% if (f.required) { %><span class="req"> *</span><% } %></label>
+            <% const val = row[f.f] !== undefined && row[f.f] !== null ? row[f.f] : ''; %>
+            <textarea id="f_<%= f.f %>" name="<%= f.f %>" class="<%= f.type === 'html' ? 'code' : '' %>"
+                      maxlength="<%= f.max || 4000 %>"><%= Array.isArray(val) ? val.join('\n') : val %></textarea>
+            <% if (f.type === 'html') { %>
+              <span class="hint">支援的標籤：p / h2 / h3 / h4 / ul / ol / li / strong / em / a / img / blockquote / table。其餘標籤與所有事件屬性會在存檔時自動移除。</span>
+            <% } %>
+            <% if (f.hint) { %><span class="hint"><%= f.hint %></span><% } %>
+            <% if (errors[f.f]) { %><span class="err"><%= errors[f.f] %></span><% } %>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <% if (def.fields.some(f => f.f === 'cover' || f.type === 'html')) { %>
+  <section class="panel" style="margin-top:20px">
+    <div class="panel__head"><h2>圖片上傳</h2></div>
+    <div class="panel__body">
+      <div class="btn-row">
+        <input type="file" id="imgFile" accept="image/jpeg,image/png,image/webp,image/avif">
+        <button class="btn btn--ghost btn--sm" type="button" id="imgUpload">上傳圖片</button>
+        <span class="hint" id="imgStatus">上限 3 MB，僅接受 JPG / PNG / WebP / AVIF。上傳後會產生可直接貼入內容的網址。</span>
+      </div>
+      <div id="imgResult" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <% } %>
+
+  <div class="btn-row" style="margin-top:20px">
+    <button class="btn btn--emerald" type="submit"><%= isNew ? '建立' : '儲存變更' %></button>
+    <a class="btn btn--ghost" href="<%= adminPath %>/r/<%= resource %>">取消</a>
+  </div>
+</form>
+
+<%- include('../partials/admin-foot') %>
